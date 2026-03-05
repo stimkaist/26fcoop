@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2026학년도 가을학기 SoC Co-op 참여기업 현황</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        :root {
+            --kaist-blue: #0b347a;
+            --kaist-light-blue: #1e56b3;
+            --kaist-accent: #00add8;
+            --bg-color: #f8f9fa;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            color: #333;
+        }
+
+        .app-header {
+            background: linear-gradient(135deg, var(--kaist-blue) 0%, var(--kaist-light-blue) 100%);
+            color: white;
+            padding: 2.5rem 0;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(11, 52, 122, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Subtle pattern overlay */
+        .app-header::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml;utf8,<svg width="40" height="40" xmlns="http://www.w3.org/2000/svg"><path d="M0 0h40v40H0z" fill="none"/><circle cx="20" cy="20" r="1" fill="rgba(255,255,255,0.1)"/></svg>');
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .header-title {
+            font-weight: 800;
+            margin: 0;
+            letter-spacing: -0.5px;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
+            position: relative;
+            z-index: 1;
+        }
+
+        .header-subtitle {
+            opacity: 0.9;
+            font-weight: 400;
+            margin-top: 0.75rem;
+            font-size: 1.1rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .status-badge {
+            background-color: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(5px);
+            padding: 0.5rem 1.25rem;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.75rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            position: relative;
+            z-index: 1;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            background-color: #dc3545;
+            /* Disconnected by default */
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 5px rgba(220, 53, 69, 0.5);
+        }
+
+        .status-dot.connected {
+            background-color: #198754;
+            box-shadow: 0 0 10px rgba(25, 135, 84, 0.6);
+        }
+
+        .dashboard-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .dashboard-card.flash {
+            box-shadow: 0 0 0 3px rgba(0, 173, 216, 0.3), 0 4px 25px rgba(0, 173, 216, 0.2);
+            border-color: var(--kaist-accent);
+        }
+
+        /* Custom Tabs */
+        .nav-tabs {
+            border-bottom: 2px solid #e9ecef;
+            padding: 0 1.5rem;
+            background-color: #fff;
+            padding-top: 1rem;
+        }
+
+        .nav-tabs .nav-link {
+            border: none;
+            color: #6c757d;
+            font-weight: 600;
+            padding: 1rem 1.5rem;
+            position: relative;
+            transition: all 0.2s ease;
+            border-radius: 0;
+            background-color: transparent;
+        }
+
+        .nav-tabs .nav-link:hover {
+            color: var(--kaist-blue);
+        }
+
+        .nav-tabs .nav-link.active {
+            color: var(--kaist-blue);
+            background: transparent;
+        }
+
+        .nav-tabs .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: var(--kaist-blue);
+            border-radius: 3px 3px 0 0;
+        }
+
+        /* Table Styles removed max-height/overflow to rely on document scroll */
+
+        .table {
+            margin-bottom: 0;
+            border-collapse: separate;
+            border-spacing: 0;
+            font-size: 0.85rem;
+        }
+
+        .table thead th {
+            background-color: #f4f6f9;
+            color: var(--kaist-blue);
+            font-weight: 700;
+            border-bottom: 2px solid #dee2e6;
+            word-break: keep-all;
+            padding: 0.75rem;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .table tbody td {
+            vertical-align: middle;
+            padding: 0.75rem;
+            border-bottom: 1px solid #f0f2f5;
+            word-break: keep-all;
+            /* 가로 길이를 줄이기 위해 줄바꿈 허용 */
+        }
+
+        .table-striped>tbody>tr:nth-of-type(odd)>* {
+            background-color: rgba(0, 0, 0, 0.015);
+        }
+
+        .table-hover>tbody>tr:hover>* {
+            background-color: rgba(11, 52, 122, 0.04);
+        }
+
+        /* Custom scrollbar */
+        .table-responsive::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        .table-responsive::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+
+        .table-responsive::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 4px;
+        }
+
+        .table-responsive::-webkit-scrollbar-thumb:hover {
+            background: #a8a8a8;
+        }
+
+        /* Utility */
+        .empty-state {
+            padding: 4rem 2rem;
+            text-align: center;
+            color: #6c757d;
+        }
+
+        .search-box {
+            position: relative;
+            max-width: 350px;
+            margin-left: auto;
+        }
+
+        .search-box .form-control {
+            padding-left: 2.5rem;
+            border-radius: 20px;
+            background-color: #f8f9fa;
+            border: 1px solid #ced4da;
+        }
+
+        .search-box .form-control:focus {
+            background-color: #fff;
+            border-color: var(--kaist-accent);
+            box-shadow: 0 0 0 0.2rem rgba(0, 173, 216, 0.25);
+        }
+
+        .search-box .bi-search {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #adb5bd;
+        }
+
+        /* Custom Button for Links */
+        .btn-link-custom {
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding: 0.375rem 0.8rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-link-custom:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .toolbar {
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #fff;
+            border-bottom: 1px solid #f0f2f5;
+        }
+
+        .toolbar-title {
+            margin: 0;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="app-header">
+        <div class="container-fluid px-4 text-center">
+            <h1 class="header-title">2026학년도 가을학기 SoC Co-op 참여기업 현황</h1>
+            <div class="mt-3 text-white-50 small" id="lastUpdated" style="display: none;">
+                마지막 수정일: <span id="lastUpdatedTime">-</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="container-fluid px-4 mb-5">
+        <div class="dashboard-card" id="mainCard">
+            <!-- Tabs Navigation -->
+            <ul class="nav nav-tabs flex-column flex-sm-row" id="dashboardTabs" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active w-100" id="company-tab" data-bs-toggle="tab"
+                        data-bs-target="#company-pane" type="button" role="tab" aria-controls="company-pane"
+                        aria-selected="true">
+                        <i class="bi bi-building me-2"></i>참여기업 정보
+                    </button>
+                </li>
+                <li class="nav-item flex-grow-1" role="presentation">
+                    <button class="nav-link w-100" id="job-tab" data-bs-toggle="tab" data-bs-target="#job-pane"
+                        type="button" role="tab" aria-controls="job-pane" aria-selected="false">
+                        <i class="bi bi-person-badge me-2"></i>기업별 직무
+                    </button>
+                </li>
+            </ul>
+
+            <!-- Tabs Content -->
+            <div class="tab-content" id="dashboardTabsContent">
+
+                <!-- Tab 1: Company Info -->
+                <div class="tab-pane fade show active" id="company-pane" role="tabpanel" aria-labelledby="company-tab"
+                    tabindex="0">
+                    <div class="toolbar">
+                        <h4 class="toolbar-title d-none d-md-block">기업 기본정보 리스트</h4>
+                        <div class="search-box ms-auto w-100 w-md-auto">
+                            <i class="bi bi-search"></i>
+                            <input type="text" class="form-control form-control-sm" id="searchInputCompany"
+                                placeholder="기업명, 내용 등 검색..." autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover text-center" id="companyTable">
+                            <thead>
+                                <!-- JS 동적 생성 -->
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="100%" class="empty-state">
+                                        <div class="spinner-border text-primary mb-3" role="status"></div>
+                                        <div>서버에서 실시간 데이터를 기다리는 중입니다...</div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Tab 2: Job Details -->
+                <div class="tab-pane fade" id="job-pane" role="tabpanel" aria-labelledby="job-tab" tabindex="0">
+                    <div class="toolbar">
+                        <h4 class="toolbar-title d-none d-md-block">모집요강 상세 리스트</h4>
+                        <div class="search-box ms-auto w-100 w-md-auto">
+                            <i class="bi bi-search"></i>
+                            <input type="text" class="form-control form-control-sm" id="searchInputJob"
+                                placeholder="직무명, 내용 등 검색..." autocomplete="off">
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover text-center" id="jobTable">
+                            <thead>
+                                <!-- JS 동적 생성 -->
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="100%" class="empty-state">
+                                        <div class="spinner-border text-primary mb-3" role="status"></div>
+                                        <div>서버에서 실시간 데이터를 기다리는 중입니다...</div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="updateToast" class="toast align-items-center text-bg-success border-0 shadow-lg" role="alert"
+            aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body fw-medium py-3 px-4">
+                    <i class="bi bi-check-circle-fill me-2 fs-5 align-middle"></i>
+                    <span class="align-middle">엑셀 파일이 업데이트되어 실시간으로 반영되었습니다.</span>
+                </div>
+                <button type="button" class="btn-close btn-close-white me-3 m-auto" data-bs-dismiss="toast"
+                    aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bootstrap JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        let ws;
+        let reconnectInterval;
+        let isInitialLoad = true;
+        let globalData = { company_info: [], job_details: [] };
+
+        function connectWebSocket() {
+            const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            const wsUrl = `${protocol}//${window.location.host}/ws`;
+
+            ws = new WebSocket(wsUrl);
+
+            ws.onopen = function () {
+                console.log("WebSocket Connected");
+                clearInterval(reconnectInterval);
+            };
+
+            ws.onmessage = function (event) {
+                try {
+                    const data = JSON.parse(event.data);
+
+                    if (data.error) {
+                        console.error("Server Error:", data.error);
+                        showError(data.error);
+                        return;
+                    }
+
+                    if (data.last_modified) {
+                        document.getElementById('lastUpdated').style.display = 'block';
+                        document.getElementById('lastUpdatedTime').textContent = data.last_modified;
+                    }
+
+                    // Save globally for filtering
+                    globalData = data;
+
+                    // Render tables
+                    renderTable('companyTable', data.company_info);
+                    renderTable('jobTable', data.job_details);
+
+                    // Trigger search filters if active
+                    filterTable('companyTable', document.getElementById('searchInputCompany').value);
+                    filterTable('jobTable', document.getElementById('searchInputJob').value);
+
+                    if (!isInitialLoad) {
+                        flashContainer();
+                        const toast = new bootstrap.Toast(document.getElementById('updateToast'));
+                        toast.show();
+                    }
+                    isInitialLoad = false;
+
+                } catch (e) {
+                    console.error("Error processing message:", e);
+                }
+            };
+
+            ws.onclose = function () {
+                console.log("WebSocket Disconnected");
+                reconnectInterval = setTimeout(connectWebSocket, 3000);
+            };
+
+            ws.onerror = function (err) {
+                console.error("WebSocket Error:", err);
+                ws.close();
+            };
+        }
+
+        function flashContainer() {
+            const card = document.getElementById('mainCard');
+            card.classList.add('flash');
+            setTimeout(() => {
+                card.classList.remove('flash');
+            }, 1000);
+        }
+
+        function showError(msg) {
+            const errorHtml = `<tr><td colspan="100%" class="text-danger py-5"><i class="bi bi-exclamation-triangle-fill fs-3 d-block mb-2"></i>데이터를 불러오는 중 오류가 발생했습니다.<br><small class="text-muted mt-2 d-block">${msg}</small></td></tr>`;
+            document.querySelector('#companyTable tbody').innerHTML = errorHtml;
+            document.querySelector('#jobTable tbody').innerHTML = errorHtml;
+            document.querySelector('#companyTable thead').innerHTML = '';
+            document.querySelector('#jobTable thead').innerHTML = '';
+        }
+
+        // URL 확인 정규식
+        function isUrl(string) {
+            try {
+                const url = new URL(string);
+                return url.protocol === 'http:' || url.protocol === 'https:';
+            } catch (_) {
+                return false;
+            }
+        }
+
+        function renderTable(tableId, targetData) {
+            const table = document.getElementById(tableId);
+            const thead = table.querySelector('thead');
+            const tbody = table.querySelector('tbody');
+
+            thead.innerHTML = '';
+            tbody.innerHTML = '';
+
+            if (!targetData || targetData.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="100%" class="empty-state">
+                    <i class="bi bi-inbox fs-1 text-muted d-block mb-3"></i>
+                    <span class="fs-5">데이터가 없습니다.</span>
+                </td></tr>`;
+                return;
+            }
+
+            let headSet = new Set();
+            targetData.forEach(row => {
+                if (row && typeof row === 'object') {
+                    Object.keys(row).forEach(k => headSet.add(k));
+                }
+            });
+            const headers = Array.from(headSet);
+
+            // Header
+            const headerRow = document.createElement('tr');
+            const thNum = document.createElement('th');
+            thNum.textContent = 'No.';
+            thNum.style.width = '60px';
+            headerRow.appendChild(thNum);
+
+            headers.forEach(h => {
+                const th = document.createElement('th');
+                th.textContent = h;
+                headerRow.appendChild(th);
+            });
+            thead.appendChild(headerRow);
+
+            // Body
+            targetData.forEach((row, index) => {
+                const tr = document.createElement('tr');
+
+                const tdNum = document.createElement('td');
+                tdNum.textContent = index + 1;
+                tdNum.className = "text-muted fw-bold";
+                tr.appendChild(tdNum);
+
+                headers.forEach(h => {
+                    const td = document.createElement('td');
+                    let cellValue = row[h] !== undefined && row[h] !== null ? String(row[h]) : '';
+
+                    // URL 링크인지 확인하여 버튼으로 변환
+                    if (isUrl(cellValue.trim())) {
+                        td.innerHTML = `<a href="${cellValue.trim()}" target="_blank" download class="btn btn-outline-primary btn-link-custom">
+                            <i class="bi bi-box-arrow-down"></i>바로가기
+                        </a>`;
+                    } else {
+                        td.textContent = cellValue;
+                    }
+                    tr.appendChild(td);
+                });
+                tbody.appendChild(tr);
+            });
+        }
+
+        // 검색 필터 기능
+        function filterTable(tableId, query) {
+            const term = query.toLowerCase();
+            const table = document.getElementById(tableId);
+            const rows = table.querySelectorAll('tbody tr');
+
+            // 데이터가 없거나 에러/로딩 메시지인 경우 스킵
+            if (rows.length === 1 && rows[0].querySelector('td').colSpan > 10) return;
+
+            let visibleCount = 0;
+            rows.forEach(row => {
+                const text = row.textContent.toLowerCase();
+                if (text.includes(term)) {
+                    row.style.display = '';
+                    visibleCount++;
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+
+            // 검색 결과가 없을 때 처리
+            const existingNoResult = table.querySelector('tbody tr.no-result');
+            if (existingNoResult) existingNoResult.remove();
+
+            if (visibleCount === 0 && rows.length > 0) {
+                const tbody = table.querySelector('tbody');
+                const colCount = table.querySelector('thead tr').children.length;
+                const noResultRow = document.createElement('tr');
+                noResultRow.className = 'no-result';
+                noResultRow.innerHTML = `<td colspan="${colCount}" class="text-center py-5 text-muted">
+                    <i class="bi bi-search fs-3 d-block mb-3"></i>
+                    "${query}"에 대한 검색 결과가 없습니다.
+                </td>`;
+                tbody.appendChild(noResultRow);
+            }
+        }
+
+        document.getElementById('searchInputCompany').addEventListener('input', (e) => filterTable('companyTable', e.target.value));
+        document.getElementById('searchInputJob').addEventListener('input', (e) => filterTable('jobTable', e.target.value));
+
+        // Start connection
+        connectWebSocket();
+    </script>
+</body>
+
+</html>
