@@ -64,6 +64,11 @@ class ConnectionManager:
             df_job = pd.DataFrame(job_records)
             df_comp = pd.DataFrame(comp_records)
 
+            # 기업명 기준으로 정렬 (같은 기업끼리 뭉치게)
+            target_col = next((c for c in df_job.columns if '기업명' in str(c) or '회사명' in str(c) or '기업' in str(c)), None)
+            if target_col:
+                df_job = df_job.sort_values(by=target_col, na_position='last').reset_index(drop=True)
+
             df_job = df_job.loc[:, ~df_job.columns.str.contains('^Unnamed', na=False)]
             df_job = df_job.drop(columns=[c for c in df_job.columns if str(c).endswith('.1') or str(c) == '정보조사.1'], errors='ignore')
             

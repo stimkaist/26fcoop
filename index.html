@@ -175,8 +175,18 @@
             /* 가로 길이를 줄이기 위해 줄바꿈 허용 */
         }
 
+        /* 기업별 구분 색상 */
+        .bg-group-1 {
+            background-color: #ffffff !important;
+        }
+
+        .bg-group-2 {
+            background-color: #f8faff !important;
+        }
+
         .table-striped>tbody>tr:nth-of-type(odd)>* {
-            background-color: rgba(0, 0, 0, 0.015);
+            background-color: transparent;
+            /* 기존 스트라이프 제거 */
         }
 
         .table-hover>tbody>tr:hover>* {
@@ -513,8 +523,27 @@
             thead.appendChild(headerRow);
 
             // Body
+            let lastCompanyName = "";
+            let currentGroupClass = "bg-group-1";
+
             targetData.forEach((row, index) => {
                 const tr = document.createElement('tr');
+
+                // 기업명 추출 (색상 그룹화용)
+                let currentCompanyName = "";
+                for (let key in row) {
+                    if (key.includes('기업명') || key.includes('회사명')) {
+                        currentCompanyName = String(row[key] || '').trim();
+                        break;
+                    }
+                }
+
+                // 기업이 바뀌면 색상 토글
+                if (currentCompanyName && currentCompanyName !== lastCompanyName) {
+                    currentGroupClass = (currentGroupClass === "bg-group-1") ? "bg-group-2" : "bg-group-1";
+                }
+                tr.className = currentGroupClass;
+                lastCompanyName = currentCompanyName;
 
                 const tdNum = document.createElement('td');
                 tdNum.textContent = index + 1;
@@ -524,14 +553,38 @@
                 headers.forEach(h => {
                     const td = document.createElement('td');
                     let cellValue = row[h] !== undefined && row[h] !== null ? String(row[h]) : '';
+                    let trimmedValue = cellValue.trim();
 
-                    // URL 링크인지 확인하여 버튼으로 변환
-                    if (isUrl(cellValue.trim())) {
-                        td.innerHTML = `<a href="${cellValue.trim()}" target="_blank" download class="btn btn-outline-primary btn-link-custom">
+                    // 1. 이메일 정규식 확인
+                    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+                    if (trimmedValue && emailRegex.test(trimmedValue)) {
+                        td.innerHTML = `<a href="mailto:${trimmedValue}" class="text-decoration-none text-primary">
+                            <i class="bi bi-envelope me-1"></i>${trimmedValue}
+                        </a>`;
+                    }
+                    // 2. 주요 버튼 (조사서, 정보조사, 직무) - URL인 경우에만
+                    else if (isUrl(trimmedValue) && (h.includes('조사서') || h.includes('정보조사') || h.includes('직무'))) {
+                        td.innerHTML = `<a href="${trimmedValue}" target="_blank" class="btn btn-outline-primary btn-link-custom">
                             <i class="bi bi-box-arrow-down"></i>바로가기
                         </a>`;
-                    } else {
-                        td.textContent = cellValue;
+                    }
+                    // 3. 기타 홈페이지/URL 처리 (날짜 형태 2024.11.01 등은 제외)
+                    else {
+                        const urlRegex = /^(https?:\/\/)?([\da-z\.-]+)\.([a-z\.]{2,6})([\/\w \.-]*)*\/?$/;
+                        const isDateLike = /^[\d\.]+$/.test(trimmedValue); // 숫자로만 된 날짜 형태
+
+                        if (((isUrl(trimmedValue) || urlRegex.test(trimmedValue)) && !isDateLike) || trimmedValue.toLowerCase().startsWith('www.')) {
+                            let url = trimmedValue;
+                            if (!url.startsWith('http')) url = 'https://' + url;
+                            let displayUrl = trimmedValue.length > 30 ? trimmedValue.substring(0, 27) + '...' : trimmedValue;
+
+                            td.innerHTML = `<a href="${url}" target="_blank" class="text-decoration-none text-success fw-medium">
+                                <i class="bi bi-link-45deg me-1"></i>${displayUrl}
+                            </a>`;
+                        } else {
+                            td.textContent = cellValue;
+                        }
                     }
                     tr.appendChild(td);
                 });
